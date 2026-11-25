@@ -38,6 +38,7 @@ var _lobby_start: Button
 
 
 func _ready() -> void:
+	Audio.play_ambience("")
 	_build_world()
 	_build_ui()
 	_show(_main)

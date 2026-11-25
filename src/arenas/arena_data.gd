@@ -8,3 +8,7 @@ extends Resource
 @export var title_color := Color(1.0, 0.6, 0.2)
 @export_file("*.tscn") var scene_path := ""
 @export var tips: PackedStringArray = []
+## Looping ambience bed (assets/audio/ambience/<name>.ogg), "" = none.
+@export var ambience := ""
+## Picture for the loading screen card (generated art), null = none.
+@export var card_image: Texture2D

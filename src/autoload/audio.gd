@@ -1,10 +1,11 @@
 extends Node
 ## Sound: an SFX bus, pooled players and the game's sound effects.
 ##
-## The effects are synthesised here at startup (filtered noise, sine and
-## metal partials), so the game ships without audio files for now. Recorded
-## or generated sounds can replace any of them later: put an .ogg/.wav in
-## assets/audio/sfx/ named like the effect and it's used instead.
+## Since 0.9 the effects are generated sounds (Mirelo, assets/audio/sfx/,
+## name_1.ogg, name_2.ogg... are variants picked at random). Any effect
+## without a file falls back to the one synthesised here at startup
+## (filtered noise, sine and metal partials). Each arena has a looping
+## ambience bed (assets/audio/ambience/<name>.ogg, play_ambience()).
 
 const RATE := 22050
 const POOL_3D := 14
@@ -16,6 +17,7 @@ var _pool2d: Array[AudioStreamPlayer] = []
 var _next3d := 0
 var _next2d := 0
 var _rng := RandomNumberGenerator.new()
+var _ambience: AudioStreamPlayer
 
 
 func _ready() -> void:
@@ -107,12 +109,42 @@ func _build() -> void:
 	_add("boing", [_chirp(0.32, 160.0, 720.0, 0.55, false)])
 	_add("tingle", [_notes([2093.0, 2637.0, 3136.0, 4186.0], 0.035, 0.32)])
 	_add("strum", [_notes([196.0, 246.9, 293.7, 392.0], 0.05, 0.5)])
-	# Recorded replacements win where present.
-	for sound_name: String in _streams.keys():
-		for ext in ["ogg", "wav"]:
-			var path := "res://assets/audio/sfx/%s.%s" % [sound_name, ext]
+	# Generated sounds win where present: name_1, name_2... (variants).
+	for sound_name: String in _streams.keys() + EXTRA:
+		var found: Array = []
+		for i in range(1, 6):
+			var path := "res://assets/audio/sfx/%s_%d.ogg" % [sound_name, i]
 			if ResourceLoader.exists(path):
-				_streams[sound_name] = [load(path)]
+				found.append(load(path))
+		if not found.is_empty():
+			_streams[StringName(sound_name)] = found
+
+
+## Sounds that only exist as files (no synthesised fallback).
+const EXTRA: Array[String] = ["slam", "birds", "deer", "rustle"]
+
+
+## A looping ambience bed for the arena (`name` = assets/audio/ambience/<name>.ogg),
+## quiet under the effects; "" stops it.
+func play_ambience(ambience: String, volume_db: float = -13.0) -> void:
+	if _ambience == null:
+		_ambience = AudioStreamPlayer.new()
+		_ambience.bus = &"SFX"
+		add_child(_ambience)
+	_ambience.stop()
+	var path := "res://assets/audio/ambience/%s.ogg" % ambience
+	if ambience == "" or not ResourceLoader.exists(path):
+		return
+	var stream := load(path) as AudioStreamOggVorbis
+	if stream:
+		stream.loop = true
+	_ambience.stream = stream
+	_ambience.volume_db = volume_db
+	_ambience.play()
+
+
+func has_sound(sound: StringName) -> bool:
+	return _streams.has(sound)
 
 
 func _add(sound: String, samples_list: Array) -> void:

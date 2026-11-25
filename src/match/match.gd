@@ -58,6 +58,7 @@ func _ready() -> void:
 	else:
 		_rng.randomize()
 	var data := Registry.arena(config.arena_id)
+	Audio.play_ambience(data.ambience)
 	arena = (load(data.scene_path) as PackedScene).instantiate() as Arena
 	add_child(arena)
 	load_progress = 0.3
@@ -440,7 +441,7 @@ func _on_hurt(victim: Fighter, attacker: Fighter, damage: float, at: Vector3, he
 func wall_slam_fx(at: Vector3, speed: float) -> void:
 	var s := clampf(speed / 9.0, 0.8, 1.8)
 	Fx.dust(self, at, s)
-	Audio.play(&"land", at, 4.0, 0.6)
+	Audio.play(&"slam", at, 2.0)
 	if net:
 		net.event("fx", ["dust", at, s])
 	if player and player.global_position.distance_to(at) < 10.0:
