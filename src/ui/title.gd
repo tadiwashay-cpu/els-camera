@@ -1,5 +1,5 @@
 extends Node3D
-## Title screen: two block fighters squaring off on a plinth under an
+## Title screen: two fighters squaring off on a plinth under an
 ## orbiting camera, the logo, and the Play / Settings panels.
 ##   Play -> match setup (time, bots, difficulty, weapon, kill target) -> loading screen -> match
 ##   Armory -> buy and equip weapons (ArmoryScreen); a fighter shows the pick.
@@ -28,6 +28,11 @@ var _band: Control
 var _inspect: Node3D
 var _inspect_mesh: MeshInstance3D
 var _inspect_idle := 0.0
+## Locker / Armory: drag across your fighter to spin them; they turn on
+## their own again after a moment, and a flick keeps them going a little.
+var _spin_idle := 9.0
+var _spin_vel := 0.0
+var _spin_hint: Label
 var _version: Label
 var _mp_status: Label
 var _games_box: VBoxContainer
@@ -107,10 +112,25 @@ func _build_world() -> void:
 
 func _process(delta: float) -> void:
 	_t += delta * 0.18
+	_spin_idle += delta
+	_spin_vel = move_toward(_spin_vel, 0.0, delta * 9.0)
+	if _spin_hint:
+		_spin_hint.visible = (_locker and _locker.visible) or (_armory and _armory.visible)
+		# Under the fighter: bottom left in the Locker, top right in the Armory.
+		var right := _armory and _armory.visible
+		_spin_hint.anchor_left = 1.0 if right else 0.0
+		_spin_hint.anchor_right = _spin_hint.anchor_left
+		_spin_hint.anchor_top = 0.0 if right else 1.0
+		_spin_hint.anchor_bottom = _spin_hint.anchor_top
+		_spin_hint.offset_left = -560.0 if right else 60.0
+		_spin_hint.offset_right = -40.0 if right else 520.0
+		_spin_hint.offset_top = 72.0 if right else -64.0
+		_spin_hint.horizontal_alignment = HORIZONTAL_ALIGNMENT_RIGHT if right else HORIZONTAL_ALIGNMENT_LEFT
+		_spin_hint.modulate.a = clampf(1.6 - _spin_idle * 0.1, 0.35, 1.0) if _spin_idle < 30.0 else 0.35
 	if _locker and _locker.visible:
-		# The Locker: your fighter up close, turning slowly.
+		# The Locker: your fighter up close, turning slowly (or as you spin them).
 		var b := _bodies[0]
-		b.rotation.y += delta * 0.6
+		b.rotation.y += delta * (_spin_vel + (0.6 if _spin_idle > 2.5 else 0.0))
 		_cam.position = b.position + Vector3(0, 1.45, 4.6)
 		_cam.look_at(b.position + Vector3(0, 1.15, 0), Vector3.UP)
 		_cam.h_offset = 1.25
@@ -119,7 +139,7 @@ func _process(delta: float) -> void:
 		# The Armory: one fighter, turning slowly, holding the selected weapon
 		# (or the weapon alone, big, when inspecting).
 		var b := _bodies[0]
-		b.rotation.y += delta * 0.5
+		b.rotation.y += delta * (_spin_vel + (0.5 if _spin_idle > 2.5 else 0.0))
 		b.visible = not _armory.inspecting
 		_inspect.visible = _armory.inspecting
 		_inspect_idle += delta
@@ -186,6 +206,16 @@ func _build_ui() -> void:
 	_armory.inspect_toggled.connect(func(_on: bool) -> void:
 		_inspect.rotation = Vector3(0.0, 0.6, 0.0)
 		_inspect_idle = 0.0)
+	_spin_hint = UiTheme.title("DRAG TO SPIN", 26, Color(1, 1, 1, 0.85))
+	_spin_hint.anchor_top = 1.0
+	_spin_hint.anchor_bottom = 1.0
+	_spin_hint.offset_left = 60
+	_spin_hint.offset_right = 520
+	_spin_hint.offset_top = -64
+	_spin_hint.horizontal_alignment = HORIZONTAL_ALIGNMENT_LEFT
+	_spin_hint.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	_spin_hint.visible = false
+	_ui.add_child(_spin_hint)
 	_locker = LockerScreen.new()
 	_ui.add_child(_locker)
 	_locker.back.connect(func() -> void: _show(_main))
@@ -277,19 +307,33 @@ func _poster_band() -> Control:
 	return root
 
 
-## Armory inspect: drag anywhere off the panels to turn the weapon.
+## Locker and Armory: drag anywhere off the panels to spin your fighter
+## round (or, inspecting in the Armory, to turn the weapon any way).
 func _unhandled_input(event: InputEvent) -> void:
-	if not (_armory and _armory.visible and _armory.inspecting):
+	var locker := _locker and _locker.visible
+	var armory := _armory and _armory.visible
+	if not (locker or armory) or _bodies.is_empty():
 		return
 	var rel := Vector2.ZERO
+	var vel := 0.0
 	if event is InputEventScreenDrag:
 		rel = (event as InputEventScreenDrag).relative
-	elif event is InputEventMouseMotion and ((event as InputEventMouseMotion).button_mask & MOUSE_BUTTON_MASK_LEFT):
+		vel = (event as InputEventScreenDrag).velocity.x
+	elif event is InputEventMouseMotion and ((event as InputEventMouseMotion).button_mask & MOUSE_BUTTON_MASK_LEFT) \
+			and event.device != InputEvent.DEVICE_ID_EMULATION:      # a touch already came as a drag
 		rel = (event as InputEventMouseMotion).relative
-	if rel != Vector2.ZERO:
+		vel = (event as InputEventMouseMotion).velocity.x
+	if rel == Vector2.ZERO:
+		return
+	if armory and _armory.inspecting:
 		_inspect.rotation.y += rel.x * 0.012
 		_inspect.rotation.x = clampf(_inspect.rotation.x + rel.y * 0.01, -1.2, 1.2)
 		_inspect_idle = 0.0
+	else:
+		_bodies[0].rotation.y += rel.x * 0.012
+		_spin_vel = clampf(vel * 0.004, -8.0, 8.0)
+	_spin_idle = 0.0
+	get_viewport().set_input_as_handled()
 
 
 ## The title fighter holds `w` (the Armory's pick) in its idle pose; the

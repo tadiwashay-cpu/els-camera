@@ -1,9 +1,10 @@
 class_name LockerScreen
 extends Control
-## The Locker (title screen): your fighter's look (skin tone, clothes,
-## hair, hat, face; colours are free, some parts cost coins) and upgrades
-## (health, damage, speed, power; five levels each). The title scene shows
-## your fighter turning on the left (`look_changed`).
+## The Locker (title screen): your fighter's look (skin tone, top, bottoms,
+## shoes, hair, hat, face; colours are free, some parts cost coins) and
+## upgrades (health, damage, speed, power; five levels each). The title
+## scene shows your fighter on the left (`look_changed`): drag across it to
+## spin them round.
 
 signal look_changed(look: Dictionary)
 signal back
@@ -107,11 +108,16 @@ func _build_look() -> Control:
 	_section(col, "HAT")
 	_part_row(col, &"hat")
 	_colors(col, "hat_color", Look.CLOTH)
-	_section(col, "SHIRT")
+	_section(col, "TOP")
+	_part_row(col, &"top")
 	_colors(col, "shirt", Look.CLOTH)
-	_section(col, "PANTS")
+	_section(col, "TRIM AND LOGO")
+	_colors(col, "accent", Look.CLOTH)
+	_section(col, "BOTTOMS")
+	_part_row(col, &"bottom")
 	_colors(col, "pants", Look.CLOTH)
 	_section(col, "SHOES")
+	_part_row(col, &"kicks")
 	_colors(col, "shoes", Look.CLOTH)
 	return scroll
 
@@ -124,7 +130,7 @@ func _section(col: VBoxContainer, text: String) -> void:
 
 func _colors(col: VBoxContainer, key: String, palette: Array[Color]) -> void:
 	var grid := GridContainer.new()
-	grid.columns = 12
+	grid.columns = 11
 	grid.add_theme_constant_override(&"h_separation", 8)
 	grid.add_theme_constant_override(&"v_separation", 8)
 	col.add_child(grid)
