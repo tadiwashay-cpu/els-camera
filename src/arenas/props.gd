@@ -2,20 +2,28 @@ class_name Props
 extends RefCounted
 ## Organic scenery made in Blender (tools/blender/build_props.py ->
 ## assets/props/props.glb): palms, faceted rocks, bushes, driftwood, beach
-## grass, starfish. Arena.prop() places them; each kind is drawn as one
+## grass, starfish; the forest's pines, oaks, logs, stumps, ferns,
+## mushrooms and flowers; and its animals (Animals moves those). Arena.prop() places them; each kind is drawn as one
 ## MultiMesh (src/shaders/props.gdshader). Collision: a trunk for palms, a
 ## convex hull for rocks, nothing for the small stuff.
 
 const PATH := "res://assets/props/props.glb"
 const SHADER := preload("res://src/shaders/props.gdshader")
 ## How far away each kind is still drawn (0 = always).
-const DRAW_RANGE := {&"grass": 38.0, &"grass_dry": 38.0, &"starfish": 30.0, &"bush": 70.0, &"driftwood": 60.0}
+const DRAW_RANGE := {&"grass": 38.0, &"grass_dry": 38.0, &"starfish": 30.0, &"bush": 70.0, &"driftwood": 60.0,
+	&"fern": 42.0, &"mushrooms": 30.0, &"flowers": 34.0, &"rabbit": 45.0, &"bird": 50.0, &"bird_wing": 50.0,
+	&"fox_leg": 45.0, &"deer_leg": 60.0}
 ## id -> [sway, casts shadow, collision ("trunk" | "hull" | "")]
 const INFO := {
 	&"palm_a": [0.35, true, "trunk"], &"palm_b": [0.35, true, "trunk"], &"palm_c": [0.35, true, "trunk"],
 	&"rock_a": [0.0, true, "hull"], &"rock_b": [0.0, true, "hull"], &"rock_c": [0.0, true, "hull"], &"rock_d": [0.0, true, "hull"],
 	&"bush": [1.5, true, ""], &"driftwood": [0.0, true, ""],
 	&"grass": [9.0, false, ""], &"grass_dry": [9.0, false, ""], &"starfish": [0.0, false, ""],
+	&"pine_a": [0.12, true, "trunk"], &"pine_b": [0.15, true, "trunk"], &"oak": [0.18, true, "trunk"],
+	&"log": [0.0, true, "hull"], &"stump": [0.0, true, "hull"], &"log_bridge": [0.0, true, ""], &"fern": [2.5, false, ""],
+	&"mushrooms": [0.0, false, ""], &"flowers": [7.0, false, ""],
+	&"deer": [0.0, true, ""], &"doe": [0.0, true, ""], &"deer_leg": [0.0, false, ""], &"fox": [0.0, false, ""],
+	&"fox_leg": [0.0, false, ""], &"rabbit": [0.0, false, ""], &"bird": [0.0, false, ""], &"bird_wing": [0.0, false, ""],
 }
 
 static var _meshes: Dictionary = {}
@@ -42,6 +50,8 @@ static func material(id: StringName) -> ShaderMaterial:
 		var m := ShaderMaterial.new()
 		m.shader = SHADER
 		m.set_shader_parameter(&"sway", float(INFO.get(id, [0.0])[0]))
+		# Leaves, bark and fur don't shine; rocks only a little.
+		m.set_shader_parameter(&"roughness_value", 0.9 if String(id).begins_with("rock") else 1.0)
 		_materials[id] = m
 	return _materials[id]
 

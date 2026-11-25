@@ -25,6 +25,17 @@ const VIEWS := {
 		[Vector3(-24, 16, 26), Vector3(-50, 1, 0)],       # West Rail Yard
 		[Vector3(-36, 4, -2), Vector3(-60, 3, -6)],
 	],
+	&"timber_hollow": [
+		[Vector3(40, 30, 40), Vector3(0, 0, 0)],          # overview from the south-east
+		[Vector3(4, 4, 12), Vector3(-6, 0.5, 2)],         # the clearing and its campfire
+		[Vector3(-12, 5, -8), Vector3(-25, 6, -24)],      # the tor
+		[Vector3(8, 4, -6), Vector3(20, 0, -9)],          # the plank bridge over the gorge
+		[Vector3(10, 3, 22), Vector3(20, 0.5, 17)],       # the fallen pine
+		[Vector3(24, 5, -4), Vector3(34, 6, -18)],        # the ranger tower
+		[Vector3(20, 4, 32), Vector3(21, -4, 45)],        # down the gorge to the falls
+		[Vector3(26, 3, -24), Vector3(34, 0.5, -34)],     # the meadow (deer)
+		[Vector3(-2, 1.6, 8), Vector3(-6, 0.3, 2)],       # low in the clearing (birds, rabbits)
+	],
 	&"blockout_yard": [
 		[Vector3(30, 22, 30), Vector3(0, 0, 0)],
 	],

@@ -1,9 +1,9 @@
 class_name LoadingScreen
 extends CanvasLayer
 ## Every scene change goes through here (doc: Loading screen design):
-## a block fighter on a turntable, the next arena's title card, a progress
-## bar driven by the real threaded load, rotating tips, at least 0.8 s on
-## screen. A scene that has `ready_to_play` (the match) keeps it up while
+## the next arena's picture (made with ForgeGUI, assets/ui/loading) or your
+## fighter on a turntable, the arena's title card, a progress bar driven by
+## the real threaded load, rotating tips, at least 0.8 s on screen. A scene that has `ready_to_play` (the match) keeps it up while
 ## it bakes navigation and warms up shaders, then gets `begin()`.
 
 const MIN_TIME := 0.8
@@ -50,7 +50,43 @@ func _build(card: Dictionary) -> void:
 	bg.color = Color(0.07, 0.08, 0.11)
 	bg.set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)
 	_root.add_child(bg)
-	# Turntable fighter (own little 3D world).
+	var image: Texture2D = card.get("image") as Texture2D
+	if image:
+		# The arena's picture, full screen, darkened behind the text.
+		var pic := TextureRect.new()
+		pic.texture = image
+		pic.expand_mode = TextureRect.EXPAND_IGNORE_SIZE
+		pic.stretch_mode = TextureRect.STRETCH_KEEP_ASPECT_COVERED
+		pic.set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)
+		_root.add_child(pic)
+		var shade := TextureRect.new()
+		var grad := Gradient.new()
+		grad.set_color(0, Color(0.03, 0.04, 0.07, 0.88))
+		grad.set_color(1, Color(0.03, 0.04, 0.07, 0.0))
+		var gt := GradientTexture2D.new()
+		gt.gradient = grad
+		gt.fill_from = Vector2(0, 0)
+		gt.fill_to = Vector2(1, 0)
+		shade.texture = gt
+		shade.expand_mode = TextureRect.EXPAND_IGNORE_SIZE
+		shade.stretch_mode = TextureRect.STRETCH_SCALE
+		shade.anchor_bottom = 1.0
+		shade.anchor_right = 0.62
+		_root.add_child(shade)
+		var foot := ColorRect.new()
+		foot.color = Color(0.03, 0.04, 0.07, 0.8)
+		foot.anchor_top = 1.0
+		foot.anchor_bottom = 1.0
+		foot.anchor_right = 1.0
+		foot.offset_top = -190
+		_root.add_child(foot)
+	else:
+		_build_turntable()
+	_build_text(card)
+
+
+## Your fighter on a turntable (own little 3D world), when there's no picture.
+func _build_turntable() -> void:
 	var svc := SubViewportContainer.new()
 	svc.stretch = true
 	svc.anchor_left = 0.5
@@ -102,6 +138,8 @@ func _build(card: Dictionary) -> void:
 	plinth.position.y = -0.08
 	_turntable.add_child(plinth)
 
+
+func _build_text(card: Dictionary) -> void:
 	var left := VBoxContainer.new()
 	left.anchor_top = 0.5
 	left.anchor_bottom = 0.5
@@ -148,7 +186,8 @@ func _build(card: Dictionary) -> void:
 
 
 func _process(delta: float) -> void:
-	_turntable.rotate_y(delta * 0.6)
+	if _turntable:
+		_turntable.rotate_y(delta * 0.6)
 	_tip_t += delta
 	if _tip_t > 2.8:
 		_tip_t = 0.0

@@ -1,14 +1,15 @@
 extends GutTest
-## The three arenas: registry and menu order, every layout's spawn points
+## The four arenas: registry and menu order, every layout's spawn points
 ## stand on solid ground, and the hazard rules (tide, sharks, cannon arc,
-## crane patrol, oil, conveyor).
+## crane patrol, oil, conveyor, the forest river and its falls).
 
 const BEACH := preload("res://src/arenas/beach_island.gd")
 const HARBOR := preload("res://src/arenas/harbor_factory.gd")
+const FOREST := preload("res://src/arenas/timber_hollow.gd")
 
 
-func test_registry_lists_three_arenas_in_menu_order() -> void:
-	assert_eq(Registry.arena_ids(), [&"blockout_yard", &"beach_island", &"harbor_factory"])
+func test_registry_lists_four_arenas_in_menu_order() -> void:
+	assert_eq(Registry.arena_ids(), [&"blockout_yard", &"beach_island", &"harbor_factory", &"timber_hollow"])
 	for id: StringName in Registry.arena_ids():
 		var a := Registry.arena(id)
 		assert_true(ResourceLoader.exists(a.scene_path), "%s has a scene" % id)
@@ -53,6 +54,51 @@ func test_beach_layout_is_sound() -> void:
 
 func test_harbor_layout_is_sound() -> void:
 	await _check_layout("res://src/arenas/harbor_factory.tscn")
+
+
+func test_forest_layout_is_sound() -> void:
+	var forest := await _check_layout("res://src/arenas/timber_hollow.tscn")
+	for p in forest.spawn_points:
+		assert_gt(FOREST.river_off(Vector2(p.x, p.z)), FOREST.RIVER_HALF + 2.0, "spawn %s is out of the gorge" % p)
+
+
+func test_forest_river_carries_you_to_the_falls() -> void:
+	var forest := (load("res://src/arenas/timber_hollow.tscn") as PackedScene).instantiate() as Arena
+	add_child_autofree(forest)
+	await wait_physics_frames(2)
+	var swimmer := Vector3(FOREST.river_x(0.0), FOREST.WATER - 1.0, 0.0)
+	assert_gt(forest.floor_push(swimmer).z, 1.0, "the current runs south")
+	assert_eq(forest.floor_push(Vector3(-6, 0.4, 2)), Vector3.ZERO, "dry ground doesn't move")
+	assert_lt(FOREST.river_x(0.0) - 30.0, -6.0)
+	# The bridges stand over the water, the banks above it, the bed below it.
+	assert_lt(forest.ground_at(Vector2(FOREST.river_x(0.0), 0.0)), FOREST.WATER - 1.0, "the river is deep enough to swim")
+	assert_gt(forest.ground_at(Vector2(-6, 2)), FOREST.WATER + 1.0, "the clearing is dry")
+	var exit := forest.swim_exit(swimmer)
+	assert_gt(exit.y, FOREST.WATER, "swimmers head for a bank above the water")
+	var animals: Animals = forest.get("animals")
+	assert_gt(animals.beasts.size(), 10, "the woods have animals")
+	for b: Dictionary in animals.beasts:
+		var p: Vector3 = b["pos"]
+		assert_true(forest.walkable(Vector2(p.x, p.z)), "%s starts on dry ground" % b["kind"])
+
+
+func test_animals_run_from_fighters() -> void:
+	var forest := (load("res://src/arenas/timber_hollow.tscn") as PackedScene).instantiate() as Arena
+	add_child_autofree(forest)
+	await wait_physics_frames(2)
+	var animals: Animals = forest.get("animals")
+	var deer: Dictionary = animals.beasts[0]
+	var start: Vector3 = deer["pos"]
+	var threat: Array[Vector3] = [start + Vector3(3, 0, 0)]
+	for k in 60:
+		animals.tick(threat, 1.0 / 30.0)
+	assert_eq(deer["state"], Animals.State.FLEE, "a fighter 3 m away sends the deer running")
+	var now: Vector3 = deer["pos"]
+	assert_gt(now.distance_to(threat[0]), start.distance_to(threat[0]) + 1.0, "it ran away from them")
+	var empty: Array[Vector3] = []
+	for k in 300:
+		animals.tick(empty, 1.0 / 30.0)
+	assert_ne(deer["state"], Animals.State.FLEE, "and calms down once nobody's near")
 
 
 func test_themed_arenas_merge_static_meshes() -> void:

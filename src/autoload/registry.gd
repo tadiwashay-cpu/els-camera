@@ -7,7 +7,7 @@ const WEAPON_DIR := "res://src/weapons/data/"
 const SKINS := ["res://src/fighter/skins/ember.tres", "res://src/fighter/skins/frost.tres",
 	"res://src/fighter/skins/moss.tres", "res://src/fighter/skins/violet.tres"]
 const ARENAS := ["res://src/arenas/data/blockout_yard.tres", "res://src/arenas/data/beach_island.tres",
-	"res://src/arenas/data/harbor_factory.tres"]
+	"res://src/arenas/data/harbor_factory.tres", "res://src/arenas/data/timber_hollow.tres"]
 
 var weapons: Dictionary = {}
 var skins: Array[SkinData] = []

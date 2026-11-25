@@ -1,0 +1,15 @@
+[gd_resource type="Resource" script_class="ArenaData" load_steps=3 format=3]
+
+[ext_resource type="Script" path="res://src/arenas/arena_data.gd" id="1"]
+[ext_resource type="Texture2D" uid="uid://bn0xajgu6spfe" path="res://assets/ui/loading/timber_hollow.jpg" id="2"]
+
+[resource]
+script = ExtResource("1")
+id = &"timber_hollow"
+display_name = "Timber Hollow"
+tagline = "Pines, a river gorge and the falls. Don't scare the deer."
+title_color = Color(0.55, 0.9, 0.35, 1)
+scene_path = "res://src/arenas/timber_hollow.tscn"
+tips = PackedStringArray("Knock someone off a bridge: the river carries them south, over the falls.", "Fell in? Swim for the muddy banks before the current takes you.", "The red mushrooms bounce you onto the tor and across the gorge.", "The fallen pine is narrow, but there's a weapon in the middle.", "The mystery crate lands on top of the ranger tower.", "Explosions send the deer running and the birds flying.")
+ambience = "forest"
+card_image = ExtResource("2")

@@ -336,7 +336,8 @@ func _squeak(length: float) -> PackedFloat32Array:
 	return out
 
 
+## Nothing left playing at quit (streams would outlive the engine).
 func _exit_tree() -> void:
-	if _ambience:
-		_ambience.stop()
-		_ambience.stream = null
+	for p in find_children("*", "AudioStreamPlayer", true, false) + find_children("*", "AudioStreamPlayer3D", true, false):
+		p.stop()
+		p.set(&"stream", null)

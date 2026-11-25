@@ -421,8 +421,8 @@ func _physics_process(delta: float) -> void:
 	var pre_speed := velocity.length()
 	var pre_vel := velocity
 	_slam_cd = maxf(_slam_cd - delta, 0.0)
-	# Conveyor belts carry whoever stands on them.
-	var push := world.arena.floor_push(global_position) if world and was_floor else Vector3.ZERO
+	# Conveyor belts carry whoever stands on them; a river carries swimmers.
+	var push := world.arena.floor_push(global_position) if world and (was_floor or swimming) else Vector3.ZERO
 	velocity += push
 	if time_scale < 0.999:
 		velocity *= time_scale

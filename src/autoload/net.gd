@@ -264,7 +264,7 @@ func _start(s: Dictionary, r: Array) -> void:
 	Game.match_config = cfg
 	var arena := Registry.arena(cfg.arena_id)
 	Game.goto_scene(Game.MATCH_SCENE, {"title": arena.display_name.to_upper(), "color": arena.title_color,
-		"subtitle": "LAN match: %d fighters" % roster.size()})
+		"subtitle": "LAN match: %d fighters" % roster.size(), "image": arena.card_image})
 	if is_host:
 		discovery.update_info(_announce())
 

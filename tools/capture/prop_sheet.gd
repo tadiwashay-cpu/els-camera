@@ -1,7 +1,8 @@
 extends Node3D
 ## Dev: every Blender prop (Props) in a row, lit like Beach Island, seen
 ## from the side and from below (fronds), for checking without a device.
-##   xvfb-run -a godot --path . --resolution 1600x700 res://tools/capture/prop_sheet.tscn -- OUT.png [low]
+##   xvfb-run -a godot --path . --resolution 1600x700 res://tools/capture/prop_sheet.tscn -- OUT.png [low] [id,id,...]
+## With a list of ids only those are shown (the forest: pine_a,pine_b,oak,...).
 
 func _ready() -> void:
 	var low := OS.get_cmdline_user_args().has("low")
@@ -33,12 +34,16 @@ func _ready() -> void:
 	ground.mesh = pm
 	add_child(ground)
 	var ids: Array = Props.INFO.keys()
+	for a: String in OS.get_cmdline_user_args():
+		if a.contains(","):
+			ids = Array(a.split(",")).map(func(x: String) -> StringName: return StringName(x))
 	for i in ids.size():
 		var mi := MeshInstance3D.new()
 		mi.mesh = Props.mesh(ids[i])
 		mi.material_override = Props.material(ids[i])
-		mi.position = Vector3(-24.0 + i * 4.4, 0, 0)
-		var big: bool = String(ids[i]).begins_with("grass") or ids[i] == &"starfish"
+		mi.position = Vector3(-4.4 * (ids.size() - 1) * 0.5 + i * 4.4, 0, 0)
+		var big: bool = String(ids[i]).begins_with("grass") or OS.get_cmdline_user_args().has("big") or ids[i] in [&"starfish", &"fern", &"mushrooms", &"flowers",
+			&"rabbit", &"bird", &"bird_wing", &"fox", &"fox_leg"]
 		mi.scale = Vector3.ONE * (3.0 if big else 1.0)
 		add_child(mi)
 	var cam := Camera3D.new()

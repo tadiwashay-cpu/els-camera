@@ -52,7 +52,7 @@ func version() -> String:
 # ---------------------------------------------------------------- scenes
 
 ## Changes scene behind the loading screen. `card` is shown on it:
-## {"title": "BLOCKOUT YARD", "color": Color, "subtitle": "..."}.
+## {"title": "BLOCKOUT YARD", "color": Color, "subtitle": "...", "image": Texture2D}.
 func goto_scene(path: String, card: Dictionary = {}) -> void:
 	Engine.time_scale = 1.0
 	get_tree().paused = false
@@ -70,7 +70,8 @@ func goto_title() -> void:
 func start_match() -> void:
 	var arena := Registry.pick_arena(match_config.arena_choice)
 	match_config.arena_id = arena.id
-	goto_scene(MATCH_SCENE, {"title": arena.display_name.to_upper(), "color": arena.title_color, "subtitle": arena.tagline})
+	goto_scene(MATCH_SCENE, {"title": arena.display_name.to_upper(), "color": arena.title_color, "subtitle": arena.tagline,
+		"image": arena.card_image})
 
 
 # ------------------------------------------------------------- time juice

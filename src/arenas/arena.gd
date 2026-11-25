@@ -18,7 +18,7 @@ const WATER_SHADER := preload("res://src/arenas/water.gdshader")
 const SURFACES := {
 	&"sand": [0.1, 1.5, 0.0, 0.95], &"rock": [0.22, 0.9, 0.0, 0.9], &"wood": [0.12, 3.0, 0.3, 0.8],
 	&"metal": [0.08, 2.0, 0.0, 0.45], &"rust": [0.3, 1.2, 0.0, 0.75], &"concrete": [0.14, 1.0, 0.0, 0.9],
-	&"paint": [0.05, 1.0, 0.0, 0.6], &"leaf": [0.25, 2.0, 0.0, 0.9],
+	&"paint": [0.05, 1.0, 0.0, 0.6], &"leaf": [0.25, 2.0, 0.0, 0.9], &"forest": [0.16, 1.4, 0.0, 0.95],
 }
 
 ## CC0 photo textures (Poly Haven, assets/textures) laid over a surface
@@ -30,6 +30,7 @@ const DETAIL := {
 	&"metal": ["res://assets/textures/metal.jpg", 0.35, 0.55],
 	&"rust": ["res://assets/textures/rust.jpg", 0.4, 0.7],
 	&"concrete": ["res://assets/textures/concrete.jpg", 0.25, 0.6],
+	&"forest": ["res://assets/textures/forest.jpg", 0.22, 0.75],
 }
 
 var spawn_points: Array[Vector3] = []

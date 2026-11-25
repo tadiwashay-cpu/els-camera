@@ -27,7 +27,8 @@ Add every downloaded or generated asset here with its source and licence.
   domain), downscaled to 512 px in `assets/textures/` and used as grain under
   the toon colours: sand = Coast Sand 01 (Rob Tuytel), rock = Rock Face (Greg
   Zaal, Dario Barresi), wood = Old Planks 02, metal = Metal Plate, rust = Green
-  Metal Rust, concrete = Concrete Floor 02 (all Rob Tuytel).
+  Metal Rust, concrete = Concrete Floor 02 (all Rob Tuytel), forest = Forest
+  Ground 04 (Rob Tuytel, Rico Cilliers).
 - **Sound effects and ambience** (`assets/audio/`): generated for this game
   with [Mirelo](https://mirelo.ai) text-to-SFX on the owner's account (41
   prompts, 58 takes), trimmed, normalised and converted to OGG.
