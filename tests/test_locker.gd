@@ -17,10 +17,18 @@ func test_clean_fixes_bad_looks() -> void:
 	var c := Look.clean({"skin": 99, "shirt": -1, "hair": "laser", "hat": "crown", "face": 7})
 	assert_lt(int(c["skin"]), Look.SKIN_TONES.size())
 	assert_gte(int(c["shirt"]), 0)
-	assert_eq(c["hair"], "band", "unknown hair falls back")
+	assert_eq(c["hair"], Look.DEFAULT["hair"], "unknown hair falls back")
 	assert_eq(c["hat"], "crown")
-	assert_eq(c["face"], "fierce")
+	assert_eq(c["face"], Look.DEFAULT["face"], "a bad face falls back")
 	assert_eq(Look.clean(null), Look.DEFAULT, "nothing -> the default look")
+
+
+func test_old_looks_carry_over() -> void:
+	var c := Look.clean({"hair": "ponytail", "shirt": 3})
+	assert_eq(c["hair"], "bun", "a 0.8 hair style becomes its 0.9 one")
+	assert_eq(c["top"], Look.DEFAULT["top"], "clothes added in 0.9 start at the default")
+	Save.data["looks_owned"] = ["hair:bob"]
+	assert_true(Look.owns(&"hair", &"long"), "bought under its old name")
 
 
 func test_free_parts_are_owned_paid_ones_bought() -> void:
@@ -53,7 +61,7 @@ func test_every_part_builds_a_body() -> void:
 			add_child_autofree(b)
 			b.setup(Look.skin_data(look), false)
 			assert_not_null(b.mesh_instance.mesh, "%s %s" % [kind, id])
-			assert_lt(b.mesh_instance.mesh.get_faces().size() / 3, 900, "a body stays light")
+			assert_lt(CharacterParts.triangle_count(b.skin), 7500, "a body stays light: %s %s" % [kind, id])
 
 
 func test_upgrades_cost_and_cap() -> void:

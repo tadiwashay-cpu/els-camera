@@ -334,3 +334,9 @@ func _squeak(length: float) -> PackedFloat32Array:
 		var s := (sin(phase) + 0.4 * sin(phase * 2.0)) * _env(t, length, 0.01)
 		out[i] = s * 0.45
 	return out
+
+
+func _exit_tree() -> void:
+	if _ambience:
+		_ambience.stop()
+		_ambience.stream = null

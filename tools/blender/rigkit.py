@@ -68,6 +68,51 @@ BONES = [
     ("RightToes", "RightFoot", (-0.11, -0.13, 0.03), (-0.11, -0.21, 0.03), (0, 0, 1)),
 ]
 
+# Fingers (0.9): a two-joint thumb and four two-joint fingers per hand, so a
+# hand can close round a weapon's grip. Positions are in the hand's own
+# frame (x along the grip / socket, thumb side +; y from the wrist along the
+# hand; z the palm side: + for the right hand, - for the left), turned into
+# armature space below. The moves leave them alone: the game curls them
+# (src/fighter/hand_pose.gd) round whatever the hand holds.
+FINGER_SPECS = [
+    # name, x across, knuckle y, proximal length, intermediate length
+    ("Index", 0.026, 0.088, 0.038, 0.034),
+    ("Middle", 0.009, 0.090, 0.041, 0.036),
+    ("Ring", -0.009, 0.088, 0.038, 0.033),
+    ("Little", -0.025, 0.084, 0.031, 0.028),
+]
+FINGER_Z = -0.022          # knuckles sit behind the grip axis (palm side +)
+
+
+def _hand_point(side, x, y, z):
+    """Hand-local (x, y, z) -> armature space (rest, T-pose)."""
+    # Hand bone axes at rest: Y along the hand, Z = (0, -1, 0) (the roll
+    # hint), X = Y x Z: down for the left hand, up for the right.
+    if side == "Left":
+        return (0.72 + y, -z, 1.44 - x)
+    return (-0.72 - y, -z, 1.44 + x)
+
+
+def _finger_bones():
+    out = []
+    for side in ("Left", "Right"):
+        s = 1.0 if side == "Right" else -1.0
+        hand = side + "Hand"
+        for name, x, y0, l1, l2 in FINGER_SPECS:
+            z = FINGER_Z * s
+            prox, inter = side + name + "Proximal", side + name + "Intermediate"
+            out.append((prox, hand, _hand_point(side, x, y0, z), _hand_point(side, x, y0 + l1, z), (0, -1, 0)))
+            out.append((inter, prox, _hand_point(side, x, y0 + l1, z), _hand_point(side, x, y0 + l1 + l2, z), (0, -1, 0)))
+        meta, prox = side + "ThumbMetacarpal", side + "ThumbProximal"
+        out.append((meta, hand, _hand_point(side, 0.022, 0.022, -0.018 * s), _hand_point(side, 0.042, 0.050, -0.004 * s), (0, -1, 0)))
+        out.append((prox, meta, _hand_point(side, 0.042, 0.050, -0.004 * s), _hand_point(side, 0.047, 0.080, 0.012 * s), (0, -1, 0)))
+    return out
+
+
+FINGER_BONES = _finger_bones()
+FINGERS = {b[0] for b in FINGER_BONES}
+BONES = BONES + FINGER_BONES
+
 ANKLE_Z = 0.10
 RESET = {"_reset": True}   # in a key: start again from DEFAULT, then apply the key
 UPPER_CHEST_REST = Vector((0, 0, 1.32))
@@ -256,6 +301,10 @@ class Rig:
                 place(hand, Matrix((blade, fingers, z_axis)).transposed())
             socket = "WeaponR" if s == "r" else "WeaponL"
             M[socket] = M[hand] @ (self.rest[hand].inverted() @ self.rest[socket])
+
+        # Fingers ride on their hand at rest (the game curls them).
+        for name, parent, *_ in FINGER_BONES:
+            M[name] = M[parent] @ (self.rest[parent].inverted() @ self.rest[name])
 
         for side, s in (("Left", "l"), ("Right", "r")):
             ul, ll, foot, toes = side + "UpperLeg", side + "LowerLeg", side + "Foot", side + "Toes"

@@ -119,7 +119,7 @@ def bake(arm_obj, only=None):
                 t = 0.0     # close the loop exactly
             pose = rig.basis(rig.solve(mv["fn"](t)))
             for bone, (loc, rot) in pose.items():
-                if bone in ("Root", "WeaponR", "WeaponL"):
+                if bone in ("Root", "WeaponR", "WeaponL") or bone in rigkit.FINGERS:
                     continue
                 if bone in prev and prev[bone].dot(rot) < 0.0:
                     rot.negate()
@@ -158,6 +158,7 @@ def export(path):
         export_apply=False,
         export_materials="NONE",
         export_morph=False,
+        export_optimize_animation_size=True,     # unkeyed fingers: no tracks
     )
 
 

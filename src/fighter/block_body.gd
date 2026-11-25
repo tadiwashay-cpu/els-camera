@@ -1,9 +1,10 @@
 class_name BlockBody
 extends Node3D
-## A block fighter's body: the rig and moves from block_fighter.glb (made
-## in Blender by tools/blender/build_fighter.py), one skinned box mesh built
-## from SkinData (a single draw call per fighter), the animation tree, the
-## weapon socket and the ragdoll.
+## A fighter's body: the rig and moves from block_fighter.glb (made in
+## Blender by tools/blender/build_fighter.py), one skinned toon character
+## put together from SkinData's clothes (CharacterParts: a single mesh per
+## fighter), the finger poses (HandPose), the animation tree, the weapon
+## sockets and the ragdoll.
 ##
 ## Animation tree:
 ##   loco (crossfade between loops) -> loco_speed -> guard (upper-body block
@@ -14,26 +15,6 @@ extends Node3D
 const RIG := preload("res://assets/fighters/block_fighter.glb")
 const MOVES_JSON := "res://assets/fighters/block_fighter.moves.json"
 
-## bone, size, centre (model space, metres; the fighter faces +Z), colour role
-const PARTS := [
-	[&"Hips", Vector3(0.34, 0.16, 0.22), Vector3(0, 0.98, 0), &"pants"],
-	[&"Spine", Vector3(0.31, 0.14, 0.2), Vector3(0, 1.12, 0), &"belt"],
-	[&"Chest", Vector3(0.37, 0.16, 0.23), Vector3(0, 1.26, 0), &"shirt"],
-	[&"UpperChest", Vector3(0.44, 0.17, 0.25), Vector3(0, 1.4, 0), &"shirt"],
-	[&"Neck", Vector3(0.11, 0.1, 0.11), Vector3(0, 1.52, 0), &"skin"],
-	[&"LeftUpperArm", Vector3(0.26, 0.12, 0.12), Vector3(0.32, 1.44, 0), &"shirt"],
-	[&"LeftLowerArm", Vector3(0.25, 0.1, 0.1), Vector3(0.59, 1.44, 0), &"sleeve"],
-	[&"LeftHand", Vector3(0.12, 0.11, 0.11), Vector3(0.78, 1.44, 0), &"skin"],
-	[&"RightUpperArm", Vector3(0.26, 0.12, 0.12), Vector3(-0.32, 1.44, 0), &"shirt"],
-	[&"RightLowerArm", Vector3(0.25, 0.1, 0.1), Vector3(-0.59, 1.44, 0), &"sleeve"],
-	[&"RightHand", Vector3(0.12, 0.11, 0.11), Vector3(-0.78, 1.44, 0), &"skin"],
-	[&"LeftUpperLeg", Vector3(0.15, 0.42, 0.15), Vector3(0.11, 0.73, 0), &"pants"],
-	[&"LeftLowerLeg", Vector3(0.13, 0.42, 0.13), Vector3(0.11, 0.31, 0), &"pants"],
-	[&"LeftFoot", Vector3(0.13, 0.09, 0.24), Vector3(0.11, 0.05, 0.05), &"shoes"],
-	[&"RightUpperLeg", Vector3(0.15, 0.42, 0.15), Vector3(-0.11, 0.73, 0), &"pants"],
-	[&"RightLowerLeg", Vector3(0.13, 0.42, 0.13), Vector3(-0.11, 0.31, 0), &"pants"],
-	[&"RightFoot", Vector3(0.13, 0.09, 0.24), Vector3(-0.11, 0.05, 0.05), &"shoes"],
-]
 const HEAD_ORIGIN := Vector3(0, 1.58, 0)
 
 ## Loops the locomotion layer can hold.
@@ -59,6 +40,7 @@ var material: ShaderMaterial
 var socket_r: BoneAttachment3D
 var socket_l: BoneAttachment3D
 var ragdoll: Ragdoll
+var hands: HandPose
 
 var loco := &""
 var action := &""             # full-body or upper-body move playing
@@ -120,6 +102,9 @@ func setup(skin_data: SkinData, with_tree: bool = true) -> void:
 		mi.queue_free()           # the Blender preview body
 	_fix_loops()
 	_build_mesh()
+	hands = HandPose.new()
+	hands.name = "Hands"
+	skeleton.add_child(hands)
 	skeleton.skeleton_updated.connect(_on_skeleton_updated)
 	socket_r = BoneAttachment3D.new()
 	socket_r.name = "SocketR"
@@ -152,37 +137,21 @@ func set_skin(s: SkinData) -> void:
 
 
 func _build_mesh() -> void:
-	var b := BoxBuilder.new(true)
-	var skin_res := Skin.new()
-	var bind_of: Dictionary = {}
-	var hs := skin.head_scale
-	var bulk := skin.bulk
-
-	var bind := func(bone: StringName) -> int:
-		if not bind_of.has(bone):
-			var idx := skeleton.find_bone(bone)
-			bind_of[bone] = skin_res.get_bind_count()
-			skin_res.add_named_bind(bone, skeleton.get_bone_global_rest(idx).affine_inverse())
-		return bind_of[bone]
-
-	for p: Array in PARTS:
-		var size: Vector3 = p[1]
-		if String(p[0]).contains("Arm"):        # arms run along X: thicken Y and Z
-			size *= Vector3(1.0, bulk, bulk)
-		elif p[0] != &"Neck":
-			size *= Vector3(bulk, 1.0, bulk)
-		b.box(size, p[2], skin.color(p[3]), bind.call(p[0]))
-	# Head, face and hair: scaled about the head bone.
-	var head: int = bind.call(&"Head")
-	var h := func(v: Vector3) -> Vector3: return HEAD_ORIGIN + v * hs
-	Look.build_head(b, skin, head, h, hs)
-	material = BoxBuilder.vertex_color_material(0.7)
+	material = BoxBuilder.vertex_color_material(1.0)
+	var built: Array = CharacterParts.build(skin, material, BoxBuilder.outline_material())
 	mesh_instance = MeshInstance3D.new()
 	mesh_instance.name = "Body"
-	mesh_instance.mesh = b.commit(material, BoxBuilder.outline_material())
-	mesh_instance.skin = skin_res
+	mesh_instance.mesh = built[0]
+	mesh_instance.skin = built[1]
 	skeleton.add_child(mesh_instance)
 	mesh_instance.skeleton = mesh_instance.get_path_to(skeleton)
+
+
+## What each hand does with its fingers (HandPose): grip a weapon, a fist,
+## or open.
+func set_hands(right: HandPose.Shape, left: HandPose.Shape, snap: bool = false) -> void:
+	if hands:
+		hands.set_shapes(right, left, snap)
 
 
 # ------------------------------------------------------------------ tree

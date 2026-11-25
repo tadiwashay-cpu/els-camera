@@ -254,7 +254,24 @@ func equip(data: WeaponData, ammo_left: int = -1) -> void:
 			_weapon_visuals.append(mi)
 		weapon_visual = _weapon_visuals[0]
 	_combo = 0
+	_set_hands()
 	set_eye_hidden(eye_hidden)
+
+
+## Fingers round what each hand holds (HandPose): the weapon hand grips,
+## the other hand helps on two-handed weapons, fists when empty.
+func _set_hands() -> void:
+	var GRIP := HandPose.Shape.GRIP
+	var FIST := HandPose.Shape.FIST
+	if not armed():
+		body.set_hands(FIST, FIST)
+		return
+	var fam := FPViewModel.family(weapon_data)
+	var both := weapon_data.both_hands or fam in [&"heavy", &"polearm", &"bow"]
+	if weapon_data.hand == &"left":
+		body.set_hands(GRIP if both else FIST, GRIP)
+	else:
+		body.set_hands(GRIP, GRIP if both else FIST)
 
 
 ## First person: move this body, its weapons and trail onto EYE_LAYER (the
@@ -1449,6 +1466,7 @@ func die(killer: Fighter, impulse: Vector3, at: Vector3 = Vector3.ZERO) -> void:
 	var dropped := unequip()
 	if dropped and world:
 		world.drop_pickup(dropped, socket_transform().origin, impulse * 0.3 + Vector3.UP * 4.0)
+	body.set_hands(HandPose.Shape.OPEN, HandPose.Shape.OPEN)
 	_set_state(State.DEAD)
 	collision_layer = 0
 	collision_mask = 0
