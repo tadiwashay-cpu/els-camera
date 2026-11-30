@@ -32,3 +32,9 @@ Add every downloaded or generated asset here with its source and licence.
 - **Sound effects and ambience** (`assets/audio/`): generated for this game
   with [Mirelo](https://mirelo.ai) text-to-SFX on the owner's account (41
   prompts, 58 takes), trimmed, normalised and converted to OGG.
+- **Loading screen pictures** (`assets/ui/loading/`): generated for this game
+  with [ForgeGUI](https://forgegui.com) on the owner's account (Beach Island,
+  Harbor Factory, Timber Hollow).
+- **Toon characters, clothes, forest props and animals**: modelled in code
+  for this game in Blender (`tools/blender/build_characters.py`,
+  `tools/blender/build_props.py`).

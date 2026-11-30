@@ -9,6 +9,9 @@ extends RefCounted
 
 const PATH := "res://assets/props/props.glb"
 const SHADER := preload("res://src/shaders/props.gdshader")
+## Trees: the same, dissolving when the camera gets in among the leaves.
+const SHADER_FADE := preload("res://src/shaders/props_fade.gdshader")
+const TREES: Array[StringName] = [&"palm_a", &"palm_b", &"palm_c", &"pine_a", &"pine_b", &"oak"]
 ## How far away each kind is still drawn (0 = always).
 const DRAW_RANGE := {&"grass": 38.0, &"grass_dry": 38.0, &"starfish": 30.0, &"bush": 70.0, &"driftwood": 60.0,
 	&"fern": 42.0, &"mushrooms": 30.0, &"flowers": 34.0, &"rabbit": 45.0, &"bird": 50.0, &"bird_wing": 50.0,
@@ -48,7 +51,7 @@ static func mesh(id: StringName) -> Mesh:
 static func material(id: StringName) -> ShaderMaterial:
 	if not _materials.has(id):
 		var m := ShaderMaterial.new()
-		m.shader = SHADER
+		m.shader = SHADER_FADE if TREES.has(id) else SHADER
 		m.set_shader_parameter(&"sway", float(INFO.get(id, [0.0])[0]))
 		# Leaves, bark and fur don't shine; rocks only a little.
 		m.set_shader_parameter(&"roughness_value", 0.9 if String(id).begins_with("rock") else 1.0)

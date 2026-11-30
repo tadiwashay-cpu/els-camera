@@ -1,8 +1,8 @@
-# Playtest guide (v0.8.0: toon look, bigger maps, wall slams)
+# Playtest guide (v0.9.0: toon characters, fingers, Timber Hollow)
 
 ## Install
 1. On the tablet open GitHub > this repo > **Releases** > "Block Duelist 3D
-   v0.8.0 (playtest)" and download the APK (or Actions > latest run > Artifacts).
+   v0.9.0 (playtest)" and download the APK (or Actions > latest run > Artifacts).
 2. Tap it, allow "install unknown apps", open **Block Duelist 3D**.
 3. Settings: Graphics on **MEDIUM** for the gates, turn **Show FPS** on.
 
@@ -10,6 +10,17 @@
 
 | # | Do this | Look for |
 |---|---------|----------|
+| C1 | Title > LOCKER > LOOK: try every top, bottoms, shoes, hair, hat, face and the colours | Real toon characters, like your design? Clothes look right from every side? |
+| C2 | In the Locker drag across your fighter (and flick) | They spin round under your finger, then turn on their own again |
+| C3 | ARMORY: drag across the fighter holding the weapon; INSPECT and drag | Both spin |
+| C4 | Fight with a sword, hammer, spear, shield, bow, gun, and unarmed | Fingers wrap the grip; fists when unarmed; anything floating or poking through? |
+| C5 | Play a match with 4-8 bots | Every bot dressed differently? Characters readable at a distance? |
+| H1 | Timber Hollow: walk the paths, climb the tor, cross both bridges, climb the tower | Feels like a real forest? Easy to find your way? |
+| H2 | Knock a bot (or yourself) off a bridge into the river | You swim, the current pulls you south; climb out at a muddy bank or go over the falls |
+| H3 | Walk up to the deer, rabbits, birds; set off a barrel near them | They look up, then run or fly off; sounds |
+| H4 | Bounce on the red mushroom pads | Clearing to the tor top, across the gorge both ways |
+| H5 | Start a match on each arena | The loading screen shows the arena's picture (beach, harbour, forest) |
+| H6 | 8 bots in Timber Hollow, Medium, Show FPS on | FPS still fine? |
 | T1 | Look at the touch buttons in a match, pick up different weapons | Each button's picture says what it does? ATTACK changes with the weapon? |
 | T2 | Play every arena | The toon look (bands of light, outlines) is the style you wanted? Try Settings > Art style > Classic to compare |
 | T3 | Walk on sand, rocks, the wreck deck, the harbor | Real textures add grain without looking messy? |
@@ -54,9 +65,11 @@ Copy this into a GitHub Issue or the chat:
 
 ```
 Device: Redmi Pad 2 (or ...)
-Build: v0.8.0 (from the title screen)
+Build: v0.9.0 (from the title screen)
 
 FEEL (1 bad - 5 great)
+  Characters:      Clothes:      Fingers:      Spinning:      Timber Hollow:      River:      Animals:
+  Loading pictures:      Sounds:
   Button pictures:      Toon look:      Textures:      Palm Cove:      Rail Yard:      Wall slams:
   First person weapon:      FPP blur:      Power casts:
   Locker look:      Upgrades:      New menu look:

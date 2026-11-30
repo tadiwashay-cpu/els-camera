@@ -4,6 +4,42 @@ Versions are `MAJOR.MINOR.PATCH`; the number lives in `project.godot`
 (`config/version`) and shows on the title screen and next to the FPS counter.
 Bump MINOR for a phase or batch of features, PATCH for fixes.
 
+## 0.9.0: Toon characters, real fingers, spinning previews, Timber Hollow
+
+- **Real characters instead of block people**: every fighter is now a toon
+  character modelled in Blender, in the style of the design you sent (the
+  default look: spiky black hair, half-lidded eyes, a cream hoodie, light
+  cargo pants, chunky black sneakers). Faces have eyes with lids, brows, a
+  nose and a mouth; clean outlines as before.
+- **Clothes**: 5 tops (hoodie, T-shirt, tank top, jersey, track jacket),
+  4 bottoms (cargo pants, joggers, shorts, jeans), 3 shoes (chunky
+  sneakers, high-tops, boots), 8 hair styles (spiky, short, buzz, bald,
+  curly, bun, long, mohawk), 6 hats and 6 faces; pick a colour for the
+  top, its trim and logo, the bottoms, the shoes, the hair and the hat.
+  Bots dress at random. 0.8 hair styles carry over (Headband becomes
+  Short, Bob Long, Ponytail Bun; what you bought stays bought).
+- **Fingers**: the hands have real fingers. They close round whatever you
+  hold (the sword's grip, the hammer's shaft, the shield's handle), make
+  fists when you're unarmed, and go loose when you're knocked out.
+- **Spin your fighter**: in the Locker and the Armory, drag across your
+  fighter to turn them round and see your look from every side (a flick
+  keeps them turning; they turn on their own again after a moment).
+  INSPECT still turns the weapon any way you like.
+- **Timber Hollow**, a forest map: a campfire clearing, a rocky tor, a
+  river gorge with a plank bridge and a fallen pine to cross, a ranger
+  tower (the mystery crate lands on top) and a hunter's hide; pines, oaks,
+  boulders, logs, ferns and mushroom bounce pads. Knocked into the river,
+  you swim and the current carries you south, over the falls, unless you
+  reach one of the muddy banks. **Animals**: deer, a fox, rabbits and birds
+  graze and peck, look up when you come near and run (or fly) away; a
+  blast sends them all running.
+- **Loading screens** show a picture of the arena (made with ForgeGUI) for
+  Beach Island, Harbor Factory and Timber Hollow.
+- Toon look: matte things (cloth, leaves, bark) no longer flash white in
+  the sun, and the ground no longer goes pale at low angles.
+- Every sound is generated with Mirelo, with an ambience bed per map
+  (beach, harbour, forest).
+
 ## 0.8.0: Toon look, real textures, organic scenery, bigger maps, wall slams
 
 - **Touch buttons show what they do**: each button has a little picture

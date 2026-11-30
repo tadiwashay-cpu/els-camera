@@ -1,8 +1,8 @@
 extends Node
 ## Dev: screenshots of the title, the loading screen and a live match
 ## (bots on both sides), for checking the look without a device.
-##   xvfb-run godot --path . res://tools/capture/shots.tscn -- OUT_DIR [fp]
-## "fp" plays the match in first person.
+##   xvfb-run godot --path . res://tools/capture/shots.tscn -- OUT_DIR [fp] [ARENA_ID]
+## "fp" plays the match in first person; an arena id picks the arena.
 
 var _out := ""
 
@@ -10,7 +10,12 @@ var _out := ""
 func _shot(shot_name: String) -> void:
 	await RenderingServer.frame_post_draw
 	get_viewport().get_texture().get_image().save_png("%s/%s.png" % [_out, shot_name])
-	print("SHOT ", shot_name)
+	var m := get_tree().current_scene as Match
+	if m and m.player:
+		print("SHOT ", shot_name, " player ", m.player.global_position.snapped(Vector3.ONE * 0.1), " ", Fighter.State.keys()[m.player.state],
+			" camera ", get_viewport().get_camera_3d().global_position.snapped(Vector3.ONE * 0.1), " looking ", (-get_viewport().get_camera_3d().global_basis.z).snapped(Vector3.ONE * 0.01))
+	else:
+		print("SHOT ", shot_name)
 
 
 func _wait(seconds: float) -> void:
@@ -33,6 +38,9 @@ func _ready() -> void:
 	cfg.bots = 2
 	cfg.difficulty = 2
 	cfg.seed = 3
+	for a: String in OS.get_cmdline_user_args():
+		if Registry.arena_ids().has(StringName(a)):
+			cfg.arena_choice = StringName(a)
 	Game.match_config = cfg
 	Game.start_match()
 	await _wait(0.35)

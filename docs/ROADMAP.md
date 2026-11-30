@@ -80,8 +80,11 @@ Later (only if needed):
       power casts made in Blender, Locker (customisation + upgrades), new menu look, Armory inspect
 - [x] 0.8.0: toon art style (FR Legends-like), CC0 photo textures, organic props from Blender,
       Beach Island + Palm Cove, Harbor + Rail Yard, wall slams, touch button pictures
-- [ ] 0.9.x: real effects (Blender-rendered flipbooks, Effekseer check), mocap from the owner's own clips
-- [ ] Deep Forest, Abyss Submarine Base; 48 more weapons; all 12 powers
+- [x] 0.9.0: toon characters from Blender with clothes (5 tops, 4 bottoms, 3 shoes, 8 hair, 6 hats, 6 faces),
+      finger bones gripping weapons, drag to spin in Locker/Armory, Timber Hollow (forest, river, falls,
+      animals), ForgeGUI loading pictures, every sound from Mirelo
+- [ ] 0.10.x: real effects (Blender-rendered flipbooks, Effekseer check), mocap from the owner's own clips
+- [ ] Abyss Submarine Base; 48 more weapons; all 12 powers
 - [x] Customize screen (Locker), coins and unlocks
 - [ ] Music, survival waves
 - [ ] **Gate:** 30 minutes of solo play without running out of things to do
@@ -98,6 +101,10 @@ Later (only if needed):
 ## Tuning notes (from play-tests)
 _Owner: add what felt off after each test here (or in an Issue)._
 
+- v0.8.0: "tested it and it's great". Asked for real toon characters (from a
+  design sheet) with clothes and fingers that hold the weapons, spinning
+  previews, Mirelo sounds, ForgeGUI loading pictures and a forest map with
+  animals (all in 0.9.0).
 - v0.7.0: "tested it and it's great". Asked for pictures on the touch
   buttons showing what each does (done in 0.8.0).
 - v0.6.0: LAN with friends for an hour: good (Phase 3 gate passed). First
